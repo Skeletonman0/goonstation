@@ -1151,44 +1151,13 @@ TYPEINFO(/datum/mutantrace/skeleton)
 		..()
 		if(ishuman(M))
 			M.mob_flags |= IS_BONEY
-			set_head(M.organHolder.head)
+			M.bioHolder.AddEffect("tether_head", do_stability = FALSE, scannable = FALSE, innate = TRUE)
 
 	disposing()
 		if (ishuman(src.mob))
 			src.mob.mob_flags &= ~IS_BONEY
+			src.mob.bioHolder?.RemoveEffect("tether_head")
 		. = ..()
-
-	proc/head_moved(removed = FALSE)
-		if (isnull(src.head_tracker))
-			return
-
-		if (removed)
-			src.mob.set_eye(src.head_tracker)
-			src.mob.ensure_speech_tree().update_speaker_origin(src.head_tracker)
-			src.mob.ensure_listen_tree().update_listener_origin(src.head_tracker)
-
-		else
-			src.mob.set_eye(null)
-			src.mob.ensure_speech_tree().update_speaker_origin(src.mob)
-			src.mob.ensure_listen_tree().update_listener_origin(src.mob)
-
-	proc/set_head(obj/item/organ/head/head)
-		// if the head was previous linked to someone else
-		if (isnull(head))
-			src.mob.set_eye(null)
-
-		if (isskeleton(head?.linked_human) && (src.mob != head.linked_human))
-			var/datum/mutantrace/skeleton/S = head.linked_human.mutantrace
-			S.set_head(null)
-			boutput(head.linked_human, SPAN_ALERT("<b>You feel as if your head has been repossessed by another!</b>"))
-			head.linked_human = null
-
-		if ((head != head_tracker) && !isnull(head_tracker))
-			head_tracker.linked_human = null
-
-		head_tracker = head
-		if (src.head_tracker)
-			head_tracker.linked_human = src.mob
 
 	onDeath(gibbed)
 		. = ..()

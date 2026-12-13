@@ -2073,10 +2073,10 @@ Tries to put an item in an available backpack, belt storage, pocket, or hand slo
 		src.organHolder.heart.op_stage = 0
 	if (src.organHolder.brain)
 		src.organHolder.brain.op_stage = 0
-	if (src.organHolder.head && isskeleton(src))
-		var/datum/mutantrace/skeleton/S = src.mutantrace
-		S.set_head(src.organHolder.head)
-		S.head_moved() // update tracking
+	if (src.organHolder.head && headdetachable(src))
+		var/datum/bioEffect/detachable_head/effect = src.bioHolder.GetEffect("tether_head")
+		effect.set_head(src.organHolder.head)
+		effect.head_moved() // update tracking
 
 	var/full_stamina = STAMINA_MAX + src.get_stam_mod_max()
 	if (src.get_stamina() != full_stamina)
@@ -2468,10 +2468,10 @@ Tries to put an item in an available backpack, belt storage, pocket, or hand slo
 	return W
 
 /mob/living/carbon/human/set_eye(atom/new_eye, new_pixel_x = 0, new_pixel_y = 0)
-	if (new_eye == null && isskeleton(src))
-		var/datum/mutantrace/skeleton/skeleton = src.mutantrace
-		if (skeleton.head_tracker)
-			new_eye = skeleton.head_tracker
+	if (new_eye == null && headdetachable(src))
+		var/datum/bioEffect/detachable_head/effect = src.bioHolder.GetEffect("tether_head")
+		if (effect.head_tracker)
+			new_eye = effect.head_tracker
 	..(new_eye, new_pixel_x, new_pixel_y)
 	src.update_sight()
 

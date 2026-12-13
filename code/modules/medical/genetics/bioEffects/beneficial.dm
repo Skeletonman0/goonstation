@@ -1326,3 +1326,78 @@
 	New(for_global_list)
 		. = ..()
 		src.material = 16
+
+/datum/bioEffect/detachable_head
+	name = "Detachable Head"
+	desc = "The subject's head is wirelessly connected to their body through some unknown tethering force."
+	id = "tether_head"
+	effectType = EFFECT_TYPE_POWER
+	probability = 0 // no.
+	blockCount = 5
+	msgGain = "You feel more strongly connected to your head."
+	msgLose = "You feel the connection to your head fade."
+	stability_loss = 20
+	icon_state  = "skeleton"
+
+	var/obj/item/organ/head/head_tracker
+
+	var/image/overlay_image_two = null
+
+	var/color_hex = null
+
+	OnAdd()
+		if (ishuman(owner))
+			src.color_hex = random_color()
+			overlay_image = image("icon" = 'icons/effects/genetics.dmi', "icon_state" = "detach_head", layer = MOB_TAIL_LAYER1)
+			overlay_image.color = color_hex
+			overlay_image_two = image("icon" = 'icons/effects/genetics.dmi', "icon_state" = "detach_head", layer = MOB_TAIL_LAYER1, pixel_y = -10)
+			overlay_image_two.color = color_hex
+			var/mob/living/carbon/human/H = owner
+
+			set_head(H.organHolder.head)
+
+		..()
+
+
+	OnRemove()
+		set_head(null)
+		..()
+
+	proc/head_moved(removed = FALSE)
+		if (isnull(src.head_tracker))
+			return
+
+		if (removed)
+			src.owner.set_eye(src.head_tracker)
+			src.owner.ensure_speech_tree().update_speaker_origin(src.head_tracker)
+			src.owner.ensure_listen_tree().update_listener_origin(src.head_tracker)
+
+			// apply visual fx to head
+			src.head_tracker.UpdateOverlays(overlay_image_two, id)
+
+		else
+			src.owner.set_eye(null)
+			src.owner.ensure_speech_tree().update_speaker_origin(src.owner)
+			src.owner.ensure_listen_tree().update_listener_origin(src.owner)
+
+			// remove visual fx from head
+			src.head_tracker.UpdateOverlays(null, id)
+
+	proc/set_head(obj/item/organ/head/head)
+		// if the head was previous linked to someone else
+		if (isnull(head))
+			src.owner.set_eye(null)
+		else
+			if (head.linked_human && (src.owner != head.linked_human))
+				var/datum/bioEffect/detachable_head/other = head.linked_human.bioHolder?.GetEffect(src.id)
+				if (other)
+					other.set_head(null)
+					boutput(head.linked_human, SPAN_ALERT("<b>You feel as if your head has been repossessed by another!</b>"))
+					head.linked_human = null
+
+		if ((head != head_tracker) && !isnull(head_tracker))
+			head_tracker.linked_human = null
+
+		head_tracker = head
+		if (src.head_tracker)
+			head_tracker.linked_human = src.owner

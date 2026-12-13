@@ -67,7 +67,11 @@
 	var/obj/item/organ/eye/left_eye = null
 	var/obj/item/organ/eye/right_eye = null
 
-	var/obj/item/organ/head/head = astype(H.mutantrace, /datum/mutantrace/skeleton)?.head_tracker
+	var/obj/item/organ/head/head = null
+	if (headdetachable(H))
+		var/datum/bioEffect/detachable_head/effect = H.bioHolder?.GetEffect("tether_head")
+		head = effect.head_tracker
+
 	if (head)
 		gforce = head.gforce
 		left_eye = head.left_eye

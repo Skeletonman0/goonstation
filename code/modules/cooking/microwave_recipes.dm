@@ -22,7 +22,7 @@
 			return FALSE
 
 		var/mob/living/carbon/human/H = head.linked_human
-		if (!(H && head.head_type == HEAD_SKELETON && isskeleton(H)))
+		if (!headdetachable(H))
 			return FALSE
 		head.linked_human.emote("scream")
 		boutput(H, SPAN_ALERT("The microwave burns your skull!"))

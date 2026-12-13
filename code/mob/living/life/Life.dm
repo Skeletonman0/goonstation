@@ -585,14 +585,14 @@
 		sleep(1 SECOND)
 
 	var/datum/organHolder/oH = src.organHolder
-	if (!oH.head && !isskeleton(src) && !src.nodamage) // skeletons can survive without their head
+	if (!oH.head && !headdetachable(src) && !src.nodamage) // skeletons can survive without their head
 		src.death()
 
 	// time to find out why this wasn't added - cirr
 	oH.handle_organs(mult)
 
 
-	if (!oH.skull && oH.head && !isskeleton(src) && !src.nodamage) // skeletons can also survive without their skull because reasons
+	if (!oH.skull && oH.head && !headdetachable(src) && !src.nodamage) // skeletons can also survive without their skull because reasons
 		src.death()
 		src.visible_message(SPAN_ALERT("<b>[src]</b>'s head collapses into a useless pile of skin mush with no skull to keep it in its proper shape!"),\
 		SPAN_ALERT("Your head collapses into a useless pile of skin mush with no skull to keep it in its proper shape!"))

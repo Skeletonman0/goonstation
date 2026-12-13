@@ -84,9 +84,9 @@
 
 	disposing()
 		if (src.linked_human)
-			if (isskeleton(src.linked_human))
-				var/datum/mutantrace/skeleton/S = src.linked_human.mutantrace
-				S.set_head(null)
+			if (headdetachable(src.linked_human))
+				var/datum/bioEffect/detachable_head/effect = src.linked_human.bioHolder.GetEffect("tether_head")
+				effect.set_head(null)
 		if (holder)
 			holder.head = null
 		if (donor_original?.eye == src)
@@ -524,16 +524,16 @@
 	attach_organ(var/mob/living/carbon/M as mob, var/mob/user as mob)
 		/* Overrides parent function to handle special case for attaching heads. */
 
-		if (isskeleton(src.linked_human) && isskeleton(M))// return the typing indicator to the human only if we're put on a skeleton
-			var/datum/mutantrace/skeleton/S = src.linked_human.mutantrace
-			S.set_head(null)
+		if (headdetachable(src.linked_human) && headdetachable(M))// return the typing indicator to the human only if we're put on a skeleton
+			var/datum/bioEffect/detachable_head/effect = src.linked_human.bioHolder.GetEffect("tether_head")
+			effect.set_head(null)
 
 		var/mob/living/carbon/human/H = M
-		if (!isskeleton(M) && !src.can_attach_organ(H, user))
+		if (!headdetachable(M) && !src.can_attach_organ(H, user))
 			return 0
 
 		var/fluff = pick("attach", "shove", "place", "drop", "smoosh", "squish")
-		if (!H.get_organ("head") && H.organHolder.receive_organ(src, "head", isskeleton(M) ? 0 : 3))
+		if (!H.get_organ("head") && H.organHolder.receive_organ(src, "head", headdetachable(M) ? 0 : 3))
 
 			user.tri_message(H, SPAN_ALERT("<b>[user]</b> [fluff][(fluff == "smoosh" || fluff == "squish" || fluff == "attach") ? "es" : "s"] [src] onto [H == user ? "[his_or_her(H)]" : "[H]'s"] neck stump!"),\
 				SPAN_ALERT("You [fluff] [src] onto [user == H ? "your" : "[H]'s"] neck stump!"),\

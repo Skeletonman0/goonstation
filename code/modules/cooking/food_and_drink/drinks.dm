@@ -379,9 +379,9 @@
 					var/mob/living/carbon/human/H = user
 					if (!H.organHolder.head)
 						missing_head = TRUE
-					else if (isskeleton(H))
-						var/datum/mutantrace/skeleton/skeleton = H.mutantrace
-						if (isnull(skeleton.head_tracker))
+					else if (headdetachable(H))
+						var/datum/bioEffect/detachable_head/effect = H.bioHolder.GetEffect("tether_head")
+						if (isnull(effect.head_tracker))
 							missing_head = TRUE
 					if (missing_head)
 						src.set_loc(get_turf(H))

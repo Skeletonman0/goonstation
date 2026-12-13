@@ -93,7 +93,7 @@
 		if (..())
 			return CAST_ATTEMPT_FAIL_CAST_FAILURE
 
-		if (!isskeleton(src.owner)) // look, we both know this will somehow happen. by bug or by admin.
+		if (!headdetachable(src.owner)) // look, we both know this will somehow happen. by bug or by admin.
 			if(tgui_alert(src.owner, "This will probably kill you! Are you sure?", "Wait...", list(HEAD_PROMPT_ON, HEAD_PROMPT_OFF)) != HEAD_PROMPT_OFF)
 				return CAST_ATTEMPT_FAIL_CAST_FAILURE
 
@@ -107,10 +107,10 @@
 			H.put_in_hand_or_drop(myHead)
 			playsound(H, 'sound/items/capsule_pop.ogg', 50, TRUE, pitch=0.7)
 
-			if (isskeleton(H))
-				var/datum/mutantrace/skeleton/S = H.mutantrace
-				S.set_head(myHead)
-				S.head_moved(TRUE)
+			if (headdetachable(H))
+				var/datum/bioEffect/detachable_head/effect = H.bioHolder.GetEffect("tether_head")
+				effect.set_head(myHead)
+				effect.head_moved(TRUE)
 			return CAST_ATTEMPT_SUCCESS
 
 		else if (isrobot(src.holder.owner)) // one day

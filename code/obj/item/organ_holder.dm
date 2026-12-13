@@ -722,7 +722,7 @@
 				if (!src.head)
 					return null
 				var/obj/item/organ/head/myHead = src.head
-				if (src.brain && !isskeleton(src.donor)) // skeletons move their brain elsewhere so they can detach their head without dying
+				if (src.brain && !headdetachable(src.donor)) // skeletons move their brain elsewhere so they can detach their head without dying
 					myHead.brain = src.drop_organ("brain", myHead)
 				if (src.skull)
 					myHead.skull = src.drop_organ("skull", myHead)
@@ -752,10 +752,10 @@
 						H.u_equip(W)
 						W.set_loc(myHead)
 						myHead.wear_mask = W
-					if (isskeleton(src.donor) && myHead.head_type == HEAD_SKELETON) // must be skeleton AND have skeleton head
-						var/datum/mutantrace/skeleton/S = H.mutantrace
-						S.set_head(myHead)
-						S.head_moved(TRUE) // update tracking
+					if (headdetachable(src.donor))
+						var/datum/bioEffect/detachable_head/effect = src.donor.bioHolder.GetEffect("tether_head")
+						effect.set_head(myHead)
+						effect.head_moved(TRUE)
 
 				myHead.set_loc(location)
 				myHead.update_head_image()
@@ -1113,11 +1113,10 @@
 						newHead.wear_mask.set_loc(H)
 						newHead.wear_mask = null
 
-					if (isskeleton(H))
-						var/datum/mutantrace/skeleton/S = H.mutantrace
-						if (newHead.head_type == HEAD_SKELETON) // only set head / reset eye if we can link to it
-							S.set_head(newHead)
-							S.head_moved() // update tracking
+					if (headdetachable(H))
+						var/datum/bioEffect/detachable_head/effect = H.bioHolder.GetEffect("tether_head")
+						effect.set_head(newHead)
+						effect.head_moved(TRUE)
 					else
 						H.set_eye(null)
 
@@ -1168,12 +1167,11 @@
 				src.brain = newBrain
 				if(src.head)
 					src.head.brain = newBrain
-					// if the head has a skeleton, and we're not taking it, eject the skeleton out of the head
-					if(src.head.head_type == HEAD_SKELETON)
-						var/mob/living/carbon/human/H = src.head.linked_human
-						if (H && (!isskeleton(src.donor) && H != src.donor))
-							var/datum/mutantrace/skeleton/S = H?.mutantrace
-							S.set_head(null)
+					// if the head has someone attached, and we're not taking it, eject them
+					var/mob/living/carbon/human/H = src.head.linked_human
+					if (H && (!headdetachable(src.donor) && H != src.donor))
+						var/datum/bioEffect/detachable_head/effect = H.bioHolder.GetEffect("tether_head")
+						effect.set_head(null)
 
 				newBrain.set_loc(src.donor)
 				newBrain.holder = src

@@ -56,6 +56,9 @@
 /// Returns true if this mob immune to breathing in miasma
 #define ismiasmaimmune(x) (!isliving(x) || isintangible(x) || issilicon(x) || ((x?.wear_mask && x.wear_mask.c_flags & BLOCKMIASMA )))
 
+/// Returns true if this mob is able to detach their head without dying
+#define headdetachable(x) (isliving(x) && x:bioHolder ? x:bioHolder:HasEffect("tether_head") : 0)
+
 /// This is for objects which have some sort of prerequisite for people to use them. Allows you to bypass those checks if
 /// the user is the possessed version of the object being interacted with
 #define IS_LIVING_OBJECT_USING_SELF(x) (islivingobject(x) && x:possessed_thing == src)

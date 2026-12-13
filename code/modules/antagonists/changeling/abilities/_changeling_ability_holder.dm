@@ -360,7 +360,8 @@
 			return FALSE
 
 		var/mob/living/carbon/human/skeleton_owner = changeling_holder.owner
-		if(!isskeleton(skeleton_owner))
+		// this used to be an isskeleton check.
+		if(!headdetachable(skeleton_owner))
 			return FALSE
 
 		if(skeleton_owner.organHolder.head)

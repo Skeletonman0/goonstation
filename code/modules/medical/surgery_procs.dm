@@ -683,8 +683,10 @@ var/global/list/chestitem_whitelist = list(/obj/item/gnomechompski, /obj/item/gn
 				patient.TakeDamage("head", damage_low, 0)
 				take_bleeding_damage(patient, surgeon, damage_low, surgery_bleed = TRUE)
 				if (patient.organHolder.brain)
-					logTheThing(LOG_COMBAT, surgeon, "removed [constructTarget(patient,"combat")]'s head and brain with [src].")
-					patient.death()
+					// dont kill them please, the brain will be okay
+					if (!headdetachable(patient))
+						logTheThing(LOG_COMBAT, surgeon, "removed [constructTarget(patient,"combat")]'s head and brain with [src].")
+						patient.death()
 				patient.organHolder.drop_organ("head")
 				return TRUE
 
